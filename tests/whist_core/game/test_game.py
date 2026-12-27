@@ -53,6 +53,6 @@ class GameTestCase(TeamBaseTestCase):
         first_player = list(self.game.play_order)[0]
         first_card = list(first_player.hand)[0]
         trick.play_card(first_player, first_card)
-        game_json = self.game.json()
+        game_json = self.game.model_dump_json()
         self.assertIsInstance(game_json, str)
         self.assertEqual(self.game, Game(**json.loads(game_json)))

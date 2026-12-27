@@ -50,7 +50,7 @@ class HandTestCase(PlayerAtTableBaseTestCase):
         first_player = list(self.play_order)[0]
         first_card = list(first_player.hand)[0]
         self.hand.current_trick.play_card(first_player, first_card)
-        self.assertIsInstance(self.hand.json(), str)
+        self.assertIsInstance(self.hand.model_dump_json(), str)
 
     def test_hand_is_done_after_all_tricks(self):
         self.hand.tricks = [MagicMock] * 13
@@ -60,6 +60,11 @@ class HandTestCase(PlayerAtTableBaseTestCase):
     def test_trump_is_string(self):
         model_dump = self.hand.model_dump()
         self.assertIsInstance(model_dump["trump"], str)
+
+    def test_dict_is_deprecated(self):
+        with self.assertWarns(DeprecationWarning):
+            hand_dict = self.hand.dict()
+        self.assertEqual(self.hand.model_dump(), hand_dict)
 
     def _enforce_card_in_hand(self, card, player):
         # Enforce card is in player's hand

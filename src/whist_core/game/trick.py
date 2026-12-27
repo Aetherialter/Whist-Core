@@ -1,5 +1,9 @@
 """Trick implementation"""
 
+import builtins
+from typing import Any
+from warnings import deprecated
+
 from pydantic import BaseModel
 
 from whist_core.cards.card import Card, Suit
@@ -67,7 +71,13 @@ class Trick(BaseModel):
         self.stack.add(card)
         player.hand.remove(card)
 
+    @deprecated("Use 'model_dump()' instead")
     def dict(self, *args, **kwargs):
-        """Returns dictionary."""
-        super_dict = super().dict(*args, **kwargs)
-        return enforce_str_on_dict(super_dict, {"trump"})
+        """Returns as dictionary."""
+        return self.model_dump(*args, **kwargs)
+
+    # fix trump to be returned as string
+    def model_dump(self, *args: Any, **kwargs: Any) -> builtins.dict[str, Any]:
+        """Returns as dictionary."""
+        model = super().model_dump(*args, **kwargs)
+        return enforce_str_on_dict(model, ["trump"])

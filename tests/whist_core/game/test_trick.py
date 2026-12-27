@@ -65,11 +65,16 @@ class TrickTestCase(PlayerAtTableBaseTestCase):
         player = self.player_order[0]
         player.hand.add(ace_spades)
         self.trick.play_card(player, ace_spades)
-        trick_json = self.trick.json()
+        trick_json = self.trick.model_dump_json()
         self.assertIsInstance(trick_json, str)
 
     def test_dict_trump(self):
-        self.assertEqual({"trump": "clubs"}, self.trick.dict(include={"trump"}))
+        with self.assertWarns(DeprecationWarning):
+            trick_dict = self.trick.dict(include={"trump"})
+        self.assertEqual({"trump": "clubs"}, trick_dict)
+
+    def test_model_dump_trump(self):
+        self.assertEqual({"trump": "clubs"}, self.trick.model_dump(include={"trump"}))
 
     def _play_four_cards(self):
         ace_heart = Card(suit=Suit.HEARTS, rank=Rank.A)
